@@ -43,7 +43,6 @@ for zone, file_name in datasets.items():
     # Null Hypothesis: Series has a Unit Root (Non-Stationary)
     adf_stat, adf_p, _, _, _, _ = adfuller(prices_transformed)
     
-    # KPSS Test
     # Null Hypothesis: Series is strictly Stationary
     kpss_stat, kpss_p, _, _ = kpss(prices_transformed, regression='c', nlags='auto')
 

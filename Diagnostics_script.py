@@ -33,7 +33,6 @@ def get_full_diagnostics(df, country):
     # ARCH-LM
     arch_p = het_arch(res, nlags=24)[1] 
     
-    # Distribution
     skew = stats.skew(res)
     kurt = stats.kurtosis(res, fisher=True)
     jb_p = stats.jarque_bera(res)[1]
