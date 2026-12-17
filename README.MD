@@ -1,33 +1,20 @@
-# Forecasting European Day-Ahead Electricity Prices: A Comparative Analysis
+# Electricity Price Forecasting – Bachelor Thesis
 
-**Author:** Andreas Mørk Jensen  
-**Institution:** Department of Economics and Business Economics, Aarhus University  
-**Degree:** BSc in Economics and Management (6th Semester Thesis)  
-**Date:** [April, 2026]  
-**Zenodo Archive:** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX) *(Note: Add your badge link here after publishing)*
+Andreas Mørk Jensen, BSc in Economics, Aarhus University
 
-## Project Overview
-This repository contains the complete codebase for the bachelor's thesis. The thesis is a comparative study of classic time series model, Machine Learning models and foundation Models.
+This repository contains the 12 models I used in my bachelor thesis to forecast day-ahead electricity prices in six European bidding zones (DK1, DE-LU, FR, PL, ES and NO2).
 
-To capture these complex, non-linear dynamics (including extreme volatility clustering and negative prices), the thesis evaluates forecasting performance across a spectrum of methodologies:
-1. **Classical Times Series models :** Naive, ETS, SARIMAX, MSTL-ARIMAX
-2. **Machine Learning:** CatBoost, NHITS
-3. **Foundation Models:** Time-GPT, Chronos t5-small, Chronos V2, TimesFM 2.5, Lag-Llama
+Models: Daily Naive, Weekly Naive, ETS, SARIMAX, MSTL-ARIMAX, CatBoost, NHITS, TimeGPT, Chronos, Chronos V2, TimesFM 2.5 and Lag-Llama.
 
-## 🗂️ Repository Structure
-The repository is organized by the stages of the econometric forecasting pipeline:
+## Data
 
-* **`Data Collection/`**: Scripts for fetching raw data from APIs (`ENTSO_E_data_collection.py`, `yfinance_TTF_CO2_data collection.py`) and merging them (`Master_DataFrame.py`).
-* **`Diagnostics/`**: Econometric tests ensuring statistical robustness, including:
-  * Stationarity testing & Variance Stabilization (`ADF_test_KPSS_test_Yeo_Johnson.py`)
-  * Causality and Collinearity (`granger_test_inc_NTC.py`, `VIF Test.py`)
-* **`Models/`**: The core forecasting algorithms (`SARIMAX_24h_model.ipynb`, `timesFM_2.5.py`, `NHITS.py`, `Bachelor_modeller.ipynb`).
-* **`Evaluation/`**: Scripts for calculating out-of-sample forecast accuracy metrics (`metrics_script.py`, `metrics_script_timesFM.py`, `Bachelor_modeller.ipynb`).
+The data is collected from ENTSO-E and Yahoo Finance.
 
-## ⚙️ Setup and Installation
+## Requirements
 
-Due to varying computational requirements, the models are split into two execution environments: local Python environments for econometrics/machine learning, and Google Colab.
-
-### Local Environment
-To run the standard data processing and econometric models locally, clone this repository and install the required dependencies
-
+- Python 3.11 or newer
+- Packages: pandas, numpy, scipy, matplotlib, scikit-learn, statsmodels, statsforecast, joblib, tqdm, catboost, torch, neuralforecast, timesfm, chronos-forecasting, autogluon.timeseries, gluonts, lag-llama, nixtla, entsoe-py, yfinance, dataframe-image, tabulate
+- An ENTSO-E API key (data collection) and a Nixtla API key (TimeGPT)
+- The Lag-Llama weights file `lag-llama.ckpt` (download steps are in `Bachelor_modeller.ipynb`)
+- A GPU for NHITS and the foundation models (NHITS and TimesFM were run in Google Colab)
+- The data as CSV files in a `Data` folder one level above the repository (the data is not included)
