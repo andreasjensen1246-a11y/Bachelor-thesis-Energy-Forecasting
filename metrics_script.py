@@ -44,8 +44,7 @@ def calculate_metrics(df, model_name, naive_mae, target_col='Actual_price', alph
         penalty_low = (2 / alpha) * (L - y) * (y < L)
         penalty_high = (2 / alpha) * (y - U) * (y > U)
         winkler = np.nanmean((U - L) + penalty_low + penalty_high)
-        coverage = np.mean((y >= L) & (y <= U)) * 100
-        avg_width = np.mean(U - L)
+
     def pinball(y_true, q_pred, tau):
         error = y_true - q_pred
         return np.maximum(tau * error, (tau - 1) * error)
@@ -53,17 +52,25 @@ def calculate_metrics(df, model_name, naive_mae, target_col='Actual_price', alph
     quantiles = {'P10': 0.10, 'P25': 0.25, 'P50': 0.50, 'P75': 0.75, 'P90': 0.90}
     pinball_losses = []
     
+    for col, tau in quantiles.items():
+        if col in df_eval.columns:
+            q_pred = df_eval[col].values
+            loss = pinball(y, q_pred, tau)
+            pinball_losses.append(np.nanmean(loss))
+            
+    if pinball_losses:
+        crps = np.mean(pinball_losses)
+
     return {
-    'Model': model_name,
-    'RMSE': round(rmse, 2),
-    'MAE': round(mae, 2),
-    'WAPE (%)': round(wape, 2),
-    'MASE': round(mase, 3),
-    'Winkler Score': round(winkler, 2) if not np.isnan(winkler) else 'N/A',
-    'Coverage (%)': round(coverage, 1) if not np.isnan(winkler) else 'N/A',
-    'Avg Width': round(avg_width, 2) if not np.isnan(winkler) else 'N/A',
-    'CRPS': round(crps, 3) if not np.isnan(crps) else 'N/A'
+        'Model': model_name,
+        'RMSE': round(rmse, 2),
+        'MAE': round(mae, 2),
+        'WAPE (%)': round(wape, 2),
+        'MASE': round(mase, 3),
+        'Winkler Score': round(winkler, 2) if not np.isnan(winkler) else 'N/A',
+        'CRPS': round(crps, 3) if not np.isnan(crps) else 'N/A'
     }
+
 def generate_evaluation_table():
     countries = ['DK_1', 'DE_LU', 'FR', 'PL', 'ES', 'NO_2'] 
     all_results = []
@@ -71,7 +78,7 @@ def generate_evaluation_table():
     results_folder = r"C:\Users\andre\OneDrive\Uni\Bachelor\Data\results"
 
     for country in countries:
-        file_name = f"sarimax_results_new_{country}.csv"
+        file_name = f"sarimax_results_{country}.csv"
         file_path = os.path.join(results_folder, file_name)
         
         if os.path.exists(file_path):
@@ -99,7 +106,7 @@ def generate_evaluation_table():
         print(results_df.to_string())
         print("="*85 + "\n")
         
-        results_df.to_csv('sarimax_new_evaluation_summary.csv')
+        results_df.to_csv('sarimax_evaluation_summary.csv')
         
         try:
             styled_df = results_df.style.set_table_styles([
@@ -107,7 +114,7 @@ def generate_evaluation_table():
                 {'selector': 'td', 'props': [('text-align', 'center')]}
             ]).format(precision=2)
             
-            dfi.export(styled_df, 'sarimax_new_evaluation_summary.png', dpi=300, table_conversion='matplotlib')
+            dfi.export(styled_df, 'sarimax_evaluation_summary.png', dpi=300, table_conversion='matplotlib')
             print("Saved CSV and PNG.")
         except Exception as e:
             print(f"Could not save PNG: {e}")
